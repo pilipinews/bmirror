@@ -2,10 +2,11 @@
 
 [![Latest Version on Packagist][ico-version]][link-packagist]
 [![Software License][ico-license]][link-license]
-[![Build Status][ico-travis]][link-travis]
-[![Coverage Status][ico-scrutinizer]][link-scrutinizer]
-[![Quality Score][ico-code-quality]][link-code-quality]
+[![Build Status][ico-build]][link-build]
+[![Coverage Status][ico-coverage]][link-coverage]
 [![Total Downloads][ico-downloads]][link-downloads]
+
+A crawler and scraper for the [Business Mirror](https://businessmirror.com.ph/) website.
 
 ## Installation
 
@@ -15,36 +16,45 @@ Install `Business Mirror` via [Composer](https://getcomposer.org/):
 $ composer require pilipinews/bmirror
 ```
 
-## Changelog
+## Basic usage
 
-Please see [CHANGELOG][link-changelog] for more information what has changed recently.
+```php
+use Pilipinews\Website\Bmirror\Crawler;
+use Pilipinews\Website\Bmirror\Scraper;
 
-## Testing
+$crawler = new Crawler();
+$links = $crawler->crawl(); // array of article URLs
 
-``` bash
-$ composer test
+$scraper = new Scraper();
+$article = $scraper->scrape($links[0]);
+
+echo $article->getTitle(); // the article title
+echo $article->getBody();  // the article body
+echo $article->getPost();  // title + body, ready to post
 ```
 
-## Credits
+## Changelog
 
-- [All contributors][link-contributors]
+Please see [CHANGELOG][link-changelog] for more recent changes and latest updates.
+
+## Contributing
+
+See [CONTRIBUTING][link-contributing] on how to contribute to the project.
 
 ## License
 
 The MIT License (MIT). Please see [LICENSE][link-license] for more information.
 
-[ico-code-quality]: https://img.shields.io/scrutinizer/g/pilipinews/bmirror.svg?style=flat-square
+[ico-build]: https://img.shields.io/github/actions/workflow/status/pilipinews/bmirror/build.yml?style=flat-square
+[ico-coverage]: https://img.shields.io/codecov/c/github/pilipinews/bmirror?style=flat-square
 [ico-downloads]: https://img.shields.io/packagist/dt/pilipinews/bmirror.svg?style=flat-square
 [ico-license]: https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square
-[ico-scrutinizer]: https://img.shields.io/scrutinizer/coverage/g/pilipinews/bmirror.svg?style=flat-square
-[ico-travis]: https://img.shields.io/travis/pilipinews/bmirror/master.svg?style=flat-square
 [ico-version]: https://img.shields.io/packagist/v/pilipinews/bmirror.svg?style=flat-square
 
+[link-build]: https://github.com/pilipinews/bmirror/actions
 [link-changelog]: https://github.com/pilipinews/bmirror/blob/master/CHANGELOG.md
-[link-code-quality]: https://scrutinizer-ci.com/g/pilipinews/bmirror
-[link-contributors]: https://github.com/pilipinews/bmirror/contributors
+[link-contributing]: https://github.com/pilipinews/bmirror/blob/master/CONTRIBUTING.md
+[link-coverage]: https://app.codecov.io/gh/pilipinews/bmirror
 [link-downloads]: https://packagist.org/packages/pilipinews/bmirror
 [link-license]: https://github.com/pilipinews/bmirror/blob/master/LICENSE.md
 [link-packagist]: https://packagist.org/packages/pilipinews/bmirror
-[link-scrutinizer]: https://scrutinizer-ci.com/g/pilipinews/bmirror/code-structure
-[link-travis]: https://travis-ci.org/pilipinews/bmirror
