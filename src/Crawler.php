@@ -3,6 +3,7 @@
 namespace Pilipinews\Website\Bmirror;
 
 use Pilipinews\Common\AbstractCrawler;
+use Pilipinews\Common\Input;
 
 /**
  * @package Pilipinews
@@ -23,7 +24,9 @@ class Crawler extends AbstractCrawler
      */
     public function crawl()
     {
-        $json = json_decode($this->request($this->link), true);
+        $data = $this->request($this->link);
+
+        $json = json_decode($data, true);
 
         $items = array();
 
@@ -31,9 +34,15 @@ class Crawler extends AbstractCrawler
         {
             foreach ($json as $item)
             {
-                if (is_array($item) && is_string($item['link']))
+                $data = is_array($item) ? $item : array();
+
+                $input = new Input($data);
+
+                $link = $input->asStr('link');
+
+                if ($link !== null)
                 {
-                    $items[] = $item['link'];
+                    $items[] = $link;
                 }
             }
         }

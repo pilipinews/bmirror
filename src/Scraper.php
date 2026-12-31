@@ -2,10 +2,11 @@
 
 namespace Pilipinews\Website\Bmirror;
 
+use Pilipinews\Common\AbstractScraper;
 use Pilipinews\Common\Article;
+use Pilipinews\Common\Input;
 use Pilipinews\Common\Parser;
 use Pilipinews\Common\ScraperInterface;
-use Pilipinews\Common\AbstractScraper;
 
 /**
  * @package Pilipinews
@@ -35,34 +36,52 @@ class Scraper extends AbstractScraper implements ScraperInterface
     {
         $slug = $this->slug($link);
 
-        $url = $this->api . '?slug=' . $slug . '&_fields=title,content';
+        $query = '?slug=' . $slug;
 
-        $json = json_decode($this->request($url), true);
+        $value = '&_fields=title,content';
 
-        $title = '';
+        $url = $this->api . $query . $value;
 
-        $content = '';
+        $text = $this->request($url);
 
-        if (is_array($json) && isset($json[0]) && is_array($json[0]))
+        $json = json_decode($text, true);
+
+        $post = array();
+
+        if (is_array($json)
+            && isset($json[0])
+            && is_array($json[0]))
         {
             $post = $json[0];
+        }
 
-            if (is_array($post['title']) && is_string($post['title']['rendered']))
-            {
-                $title = $post['title']['rendered'];
-            }
+        $input = new Input($post);
 
-            if (is_array($post['content']) && is_string($post['content']['rendered']))
-            {
-                $content = $post['content']['rendered'];
-            }
+        $data = $input->asData('title');
+
+        $title = $data->asStr('rendered');
+
+        if ($title === null)
+        {
+            $title = '';
+        }
+
+        $data = $input->asData('content');
+
+        $content = $data->asStr('rendered');
+
+        if ($content === null)
+        {
+            $content = '';
         }
 
         $title = Parser::toMarkdown($title);
 
         $content = str_replace('&nbsp;', ' ', $content);
 
-        $position = strpos($content, 'Image credits:');
+        $needle = 'Image credits:';
+
+        $position = strpos($content, $needle);
 
         if ($position !== false)
         {
@@ -73,11 +92,11 @@ class Scraper extends AbstractScraper implements ScraperInterface
 
         $this->remove($this->removables);
 
-        $body = $this->body('body');
+        $body = $this->getBody('body');
 
         $body = $this->image($body);
 
-        $html = $this->html($body);
+        $html = $this->toText($body);
 
         return new Article($title, $html, $link);
     }
